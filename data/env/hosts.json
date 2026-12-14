@@ -1,0 +1,16 @@
+[
+  { "hostname": "WS-FIN-012", "os": "windows", "role": "Finance workstation", "owner": "j.martin", "department": "Finance", "criticality": "medium", "normal_activity": "Office, ERP client, browser" },
+  { "hostname": "WS-HR-004", "os": "windows", "role": "HR workstation", "owner": "s.kim", "department": "HR", "criticality": "medium", "normal_activity": "Office, HR portal, browser" },
+  { "hostname": "WS-DEV-021", "os": "windows", "role": "Developer workstation", "owner": "a.nguyen", "department": "Engineering", "criticality": "medium", "normal_activity": "Node.js, git, npm, Docker, frequent shell use" },
+  { "hostname": "WS-IT-003", "os": "windows", "role": "IT administrator workstation", "owner": "l.bernard", "department": "IT", "criticality": "high", "normal_activity": "PsExec, Active Directory tools, admin PowerShell scripts during work hours (08:00-19:00 UTC+1)" },
+  { "hostname": "WS-SALES-031", "os": "windows", "role": "Sales laptop, often travelling", "owner": "p.dubois", "department": "Sales", "criticality": "medium", "normal_activity": "Office, CRM, corporate VPN client" },
+  { "hostname": "WS-EXEC-001", "os": "windows", "role": "CFO laptop", "owner": "c.moreau", "department": "Executive", "criticality": "high", "normal_activity": "Office, Outlook, printing" },
+  { "hostname": "MAC-DES-007", "os": "macos", "role": "Designer laptop", "owner": "e.roux", "department": "Marketing", "criticality": "low", "normal_activity": "Design tools, font installs, scheduled macOS updates" },
+  { "hostname": "SRV-DC-01", "os": "windows", "role": "Domain controller", "owner": "IT", "department": "IT", "criticality": "critical", "normal_activity": "Active Directory. Weekly wbadmin backup by svc_backup on Sundays 01:00" },
+  { "hostname": "SRV-FILE-02", "os": "windows", "role": "File server (Finance and HR shares)", "owner": "IT", "department": "IT", "criticality": "high", "normal_activity": "SMB file sharing. Remote admin from WS-IT-003 only" },
+  { "hostname": "SRV-SCCM-01", "os": "windows", "role": "Endpoint management server", "owner": "IT", "department": "IT", "criticality": "high", "normal_activity": "CcmExec runs encoded PowerShell inventory scripts and scheduled tasks as SYSTEM" },
+  { "hostname": "SRV-WEB-01", "os": "linux", "role": "Public website (PHP), internet facing", "owner": "Engineering", "department": "Engineering", "criticality": "high", "normal_activity": "nginx, php-fpm. Constant internet scanning and SSH brute force noise, blocked by fail2ban and the WAF" },
+  { "hostname": "SRV-DB-01", "os": "linux", "role": "Production PostgreSQL database", "owner": "Engineering", "department": "Engineering", "criticality": "critical", "normal_activity": "PostgreSQL. Accounts managed by Ansible from the corporate VPN (192.0.2.10) during change windows" },
+  { "hostname": "SRV-BUILD-01", "os": "linux", "role": "CI runner", "owner": "Engineering", "department": "Engineering", "criticality": "medium", "normal_activity": "Build jobs, package downloads from the update CDN 198.51.100.150, install scripts piped to sh" },
+  { "hostname": "SRV-BACKUP-01", "os": "linux", "role": "Backup server", "owner": "IT", "department": "IT", "criticality": "high", "normal_activity": "Nightly upload of 40-60 GB to the CloudVault backup provider (198.51.100.77) at 01:00" }
+]

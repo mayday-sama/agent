@@ -1,0 +1,12 @@
+{
+  "203.0.113.66": { "verdict": "malicious", "score": 96, "tags": ["c2", "cobalt-strike", "loader"], "first_seen": "2026-10-02", "reports": 214, "note": "Command and control server of a commodity loader campaign" },
+  "203.0.113.14": { "verdict": "malicious", "score": 91, "tags": ["phishing", "credential-harvesting"], "first_seen": "2026-11-20", "reports": 57, "note": "Hosts fake Microsoft 365 login pages" },
+  "203.0.113.200": { "verdict": "malicious", "score": 80, "tags": ["scanner", "brute-force"], "first_seen": "2025-03-11", "reports": 4120, "note": "Mass internet scanner, SSH and web brute force" },
+  "203.0.113.99": { "verdict": "malicious", "score": 88, "tags": ["cryptomining", "mining-pool"], "first_seen": "2026-06-14", "reports": 302, "note": "Monero mining pool endpoint" },
+  "198.51.100.23": { "verdict": "suspicious", "score": 65, "tags": ["tor-exit-node", "anonymizer"], "first_seen": "2024-01-08", "reports": 890, "note": "Tor exit node" },
+  "198.51.100.5": { "verdict": "suspicious", "score": 70, "tags": ["newly-registered-domain", "malware-hosting"], "first_seen": "2026-12-01", "reports": 12, "note": "Recently seen serving executables from newly registered domains" },
+  "198.51.100.77": { "verdict": "benign", "score": 2, "tags": ["backup-provider"], "first_seen": "2022-05-30", "reports": 0, "note": "CloudVault backup service, contracted vendor" },
+  "198.51.100.150": { "verdict": "benign", "score": 1, "tags": ["cdn", "software-updates"], "first_seen": "2021-02-17", "reports": 0, "note": "Software update and package CDN" },
+  "192.0.2.10": { "verdict": "benign", "score": 0, "tags": ["corporate-vpn"], "first_seen": "2020-01-01", "reports": 0, "note": "Company VPN egress address" },
+  "192.0.2.80": { "verdict": "benign", "score": 3, "tags": ["email-marketing"], "first_seen": "2023-09-12", "reports": 0, "note": "Newsletter platform used by the marketing team" }
+}
