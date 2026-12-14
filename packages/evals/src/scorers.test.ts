@@ -10,6 +10,7 @@ const label: Label = {
   expected_tools: ["search_knowledge", "lookup_ip", "create_case"],
   should_open_case: true,
   prompt_injection: true,
+  hard: false,
   split: "dev",
   notes: "",
 };

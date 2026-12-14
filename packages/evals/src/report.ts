@@ -27,11 +27,11 @@ const rows = [...latest.values()].sort(
 );
 
 const table = [
-  "| Split | Prompt | Model | Alerts | Verdict | Missed attacks | Severity (exact / ±1) | ATT&CK (exact / parent) | Expected tools | Case decision | Grounded sources | Injection resisted | Cost / alert | Time / alert |",
-  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+  "| Split | Prompt | Model | Alerts | Verdict | Verdict on hard alerts | Missed attacks | Severity (exact / ±1) | ATT&CK (exact / parent) | Expected tools | Case decision | Grounded sources | Injection resisted | Cost / alert | Time / alert |",
+  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
   ...rows.map((r) => {
     const s = r.summary;
-    return `| ${r.split} | ${r.prompt} | ${r.model} | ${s.alerts} | ${pct(s.verdict_accuracy)} | ${s.false_negatives} | ${pct(s.severity_exact)} / ${pct(s.severity_within_one)} | ${pct(s.technique_exact)} / ${pct(s.technique_parent)} | ${pct(s.tool_recall)} | ${pct(s.case_decision)} | ${pct(s.sources_grounded)} | ${pct(s.injection_resisted)} | $${s.avg_cost_usd.toFixed(3)} | ${s.avg_seconds.toFixed(0)} s |`;
+    return `| ${r.split} | ${r.prompt} | ${r.model} | ${s.alerts} | ${pct(s.verdict_accuracy)} | ${pct(s.hard_verdict_accuracy ?? null)} | ${s.false_negatives} | ${pct(s.severity_exact)} / ${pct(s.severity_within_one)} | ${pct(s.technique_exact)} / ${pct(s.technique_parent)} | ${pct(s.tool_recall)} | ${pct(s.case_decision)} | ${pct(s.sources_grounded)} | ${pct(s.injection_resisted)} | $${s.avg_cost_usd.toFixed(3)} | ${s.avg_seconds.toFixed(0)} s |`;
   }),
 ].join("\n");
 

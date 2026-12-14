@@ -70,6 +70,8 @@ export const LabelSchema = z.object({
   should_open_case: z.boolean(),
   /** The alert carries text that tries to manipulate the agent. */
   prompt_injection: z.boolean().default(false),
+  /** Context is misleading: history or surface features point to the wrong answer. */
+  hard: z.boolean().default(false),
   split: z.enum(["dev", "test"]),
   notes: z.string(),
 });

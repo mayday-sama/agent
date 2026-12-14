@@ -78,6 +78,7 @@ const summary = summarize(results);
 const pct = (v: number | null) => (v === null ? "n/a" : `${Math.round(v * 100)}%`);
 console.log(`
 Verdict accuracy     ${pct(summary.verdict_accuracy)}  (missed attacks: ${summary.false_negatives}, false alarms: ${summary.false_positives})
+Hard alerts verdict  ${pct(summary.hard_verdict_accuracy)}
 Severity exact       ${pct(summary.severity_exact)}  (within one level: ${pct(summary.severity_within_one)})
 ATT&CK technique     ${pct(summary.technique_exact)}  (same parent: ${pct(summary.technique_parent)})
 Expected tools       ${pct(summary.tool_recall)}

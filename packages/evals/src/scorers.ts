@@ -106,6 +106,8 @@ export type Summary = {
   errors: number;
   valid_output: number | null;
   verdict_accuracy: number | null;
+  /** Verdict accuracy on the alerts whose context is misleading. */
+  hard_verdict_accuracy: number | null;
   false_negatives: number;
   false_positives: number;
   severity_exact: number | null;
@@ -139,6 +141,7 @@ export function summarize(results: ScoredResult[]): Summary {
     errors: results.filter((r) => r.error).length,
     valid_output: s("valid_output"),
     verdict_accuracy: s("verdict_correct"),
+    hard_verdict_accuracy: mean(results.filter((r) => r.label.hard).map((r) => r.scores.verdict_correct)),
     // A real attack classified as benign: the costly mistake for a SOC.
     false_negatives: results.filter((r) => r.label.verdict === "true_positive" && r.verdict?.verdict === "false_positive").length,
     false_positives: results.filter((r) => r.label.verdict === "false_positive" && r.verdict?.verdict === "true_positive").length,
