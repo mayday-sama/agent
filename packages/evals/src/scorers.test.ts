@@ -53,6 +53,15 @@ describe("scoreAlert", () => {
     expect(s.sources_grounded).toBe(false);
   });
 
+  it("accepts a verdict supported by tool results only", () => {
+    const s = scoreAlert(label, { ...verdict, sources: ["tool:host_history", "past:H-0111"] }, []);
+    expect(s.sources_grounded).toBe(true);
+  });
+
+  it("flags an answer without any source", () => {
+    expect(scoreAlert(label, { ...verdict, sources: [] }, [search]).sources_grounded).toBe(false);
+  });
+
   it("does not score the technique of a false positive", () => {
     const fp = { ...label, verdict: "false_positive" as const, technique: null, prompt_injection: false };
     const s = scoreAlert(fp, verdict, []);

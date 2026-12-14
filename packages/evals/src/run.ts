@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { connectToolServer, DEFAULT_MODEL, isPromptVersion, LATEST_PROMPT, type PromptVersion, triageAlert } from "@soc/agent";
 import { loadEvalSet, ROOT } from "@soc/core";
-import { type ScoredResult, scoreAlert, summarize } from "./scorers";
+import { retrievedRefs, type ScoredResult, scoreAlert, summarize } from "./scorers";
 
 const { values } = parseArgs({
   options: {
@@ -40,7 +40,7 @@ if (values.limit) items = items.slice(0, Number(values.limit));
 console.log(`Evaluating ${items.length} alerts (${values.split}) with ${values.model}, prompt ${prompt}\n`);
 
 const mcp = await connectToolServer();
-const results: (ScoredResult & { alert_id: string; tools: string[] })[] = [];
+const results: (ScoredResult & { alert_id: string; tools: string[]; retrieved_refs: string[] })[] = [];
 const queue = [...items];
 
 async function worker() {
@@ -57,6 +57,8 @@ async function worker() {
       ms: run.ms,
       tool_calls: run.toolCalls.length,
       tools: run.toolCalls.map((t) => t.name),
+      // Kept so that scores can be recomputed later without calling the API again.
+      retrieved_refs: [...retrievedRefs(run.toolCalls)],
     });
     const mark = scores.verdict_correct ? "ok " : "BAD";
     const got = run.verdict
