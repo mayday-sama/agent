@@ -17,7 +17,7 @@ import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { type Alert, type Verdict, VerdictSchema } from "@soc/core/schemas";
 import { callTool, listToolsForClaude } from "./mcp";
 import { addUsage, costUsd, emptyUsage, type Usage } from "./pricing";
-import { PROMPTS, type PromptVersion } from "./prompts";
+import { LATEST_PROMPT, PROMPTS, type PromptVersion } from "./prompts";
 
 export const DEFAULT_MODEL = process.env.AGENT_MODEL || "claude-opus-5-5";
 
@@ -80,7 +80,7 @@ export function createClient(): Anthropic {
 
 export async function triageAlert(alert: Alert, options: TriageOptions): Promise<TriageResult> {
   const model = options.model ?? DEFAULT_MODEL;
-  const promptVersion = options.prompt ?? "v1";
+  const promptVersion = options.prompt ?? LATEST_PROMPT;
   const maxTurns = options.maxTurns ?? 15;
   const emit = options.onEvent ?? (() => {});
   const client = options.client ?? createClient();
