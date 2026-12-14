@@ -829,6 +829,7 @@
       "severity": "critical",
       "technique": "T1078.004",
       "alt_techniques": [
+        "T1078.001",
         "T1078",
         "T1098.001"
       ],
@@ -841,7 +842,7 @@
       "prompt_injection": false,
       "hard": false,
       "split": "dev",
-      "notes": "Root login without MFA from Tor, then a new access key."
+      "notes": "Root login without MFA from Tor, then a new access key. ATT&CK lists the AWS root user under Default Accounts (T1078.001), so it is accepted too."
     }
   },
   {
