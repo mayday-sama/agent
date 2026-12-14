@@ -22,6 +22,20 @@ jobs:
       - run: npm test
       - run: npm run build -w apps/web
 
+  python:
+    name: Python agent (ruff, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
   eval:
     name: Evaluation (test split subset)
     runs-on: ubuntu-latest

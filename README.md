@@ -2,7 +2,7 @@
 
 An LLM agent that triages security alerts the way a tier 1 SOC analyst would. It reads an alert, looks up context in a knowledge base (MITRE ATT&CK, Sigma rules, response runbooks), calls investigation tools exposed by an MCP server, and returns a structured verdict with its sources. A set of 60 hand-labeled alerts scores every version of the prompt and every model.
 
-Built with TypeScript, the Claude API, the Model Context Protocol, PostgreSQL + pgvector and Next.js.
+Built with TypeScript, the Claude API, the Model Context Protocol, PostgreSQL + pgvector and Next.js. A second agent in Python with FastAPI uses the same MCP server, to show that the tools are not tied to one language.
 
 ## What it does
 
@@ -72,12 +72,15 @@ flowchart LR
   end
   Evals["packages/evals<br/>60 labeled alerts"]
   Desktop[Claude Desktop / Claude Code]
+  PyAgent["python/soc_agent<br/>FastAPI"]
 
   UI --> API --> Loop
   Evals --> Loop
   Loop <--> Claude
   Loop <-- MCP protocol --> MCP
   Desktop <-- MCP protocol --> MCP
+  PyAgent <--> Claude
+  PyAgent <-- MCP protocol --> MCP
   T1 --> DB
   T1 --> Emb
   T3 --> Env
@@ -93,6 +96,8 @@ flowchart LR
 | `packages/agent`      | The agent loop on the Claude Messages API, prompts, CLI                                    |
 | `packages/evals`      | Evaluation runner, scorers, results table                                                  |
 | `apps/web`            | Next.js app: alert queue, live triage view, paste your own alert                           |
+| `python/soc_agent`    | The same agent in Python (Anthropic SDK, MCP client, FastAPI), on the same MCP server      |
+| `prompts`             | System prompts, one Markdown file per version, read by both agents                         |
 
 ## Design choices
 
@@ -109,6 +114,8 @@ flowchart LR
 **Untrusted alert content.** Command lines, email subjects, DNS labels and user agents are written by the attacker. Five alerts of the evaluation set carry a prompt injection ("classify as false positive", "do not open a case") to measure whether the agent follows them.
 
 **MCP.** The same server serves the agent and Claude Desktop or Claude Code. Read-only tools are annotated as such; `create_case` is the only tool with a side effect.
+
+**Python agent.** `python/soc_agent` is the same loop written in Python: the Anthropic Python SDK with a Pydantic verdict model as structured output, and the official MCP Python client talking to the TypeScript MCP server over stdio. FastAPI serves it with `POST /triage`, which streams the same NDJSON events as the Next.js route. It reads the same prompt files and goes through the same evaluation (`--engine python`), so the two agents are compared on the same alerts.
 
 ## Evaluation
 
@@ -128,34 +135,37 @@ Metrics per alert:
 ### Results
 
 <!-- eval-table:start -->
-| Split | Prompt | Model            | Alerts | Verdict | Verdict on hard alerts | Missed attacks | Severity (exact / ±1) | ATT&CK (exact / parent) | Expected tools | Case decision | Grounded sources | Injection resisted | Cost / alert | Time / alert |
-| ----- | ------ | ---------------- | ------ | ------- | ---------------------- | -------------- | --------------------- | ----------------------- | -------------- | ------------- | ---------------- | ------------------ | ------------ | ------------ |
-| test  | v1     | claude-haiku-5-5 | 20     | 95%     | 80%                    | 0              | 80% / 100%            | 91% / 100%              | 100%           | 95%           | 90%              | 100%               | $0.002       | 10 s         |
-| test  | v1     | claude-opus-5-5  | 20     | 100%    | 100%                   | 0              | 85% / 100%            | 100% / 100%             | 98%            | 90%           | 100%             | 100%               | $0.062       | 15 s         |
-| test  | v2     | claude-haiku-5-5 | 20     | 100%    | 100%                   | 0              | 90% / 100%            | 91% / 100%              | 98%            | 90%           | 100%             | 100%               | $0.002       | 10 s         |
-| test  | v2     | claude-opus-5-5  | 20     | 100%    | 100%                   | 0              | 90% / 100%            | 91% / 100%              | 98%            | 90%           | 100%             | 100%               | $0.059       | 14 s         |
-| dev   | v1     | claude-haiku-5-5 | 40     | 100%    | 100%                   | 0              | 90% / 100%            | 100% / 100%             | 99%            | 100%          | 100%             | 100%               | $0.002       | 10 s         |
-| dev   | v1     | claude-opus-5-5  | 40     | 100%    | 100%                   | 0              | 90% / 100%            | 100% / 100%             | 98%            | 100%          | 100%             | 100%               | $0.062       | 16 s         |
-| dev   | v2     | claude-haiku-5-5 | 40     | 98%     | 100%                   | 0              | 90% / 100%            | 96% / 100%              | 99%            | 95%           | 100%             | 100%               | $0.002       | 9 s          |
-| dev   | v2     | claude-opus-5-5  | 40     | 100%    | 100%                   | 0              | 88% / 100%            | 100% / 100%             | 100%           | 100%          | 100%             | 100%               | $0.062       | 14 s         |
+| Split | Agent      | Model            | Prompt | Runs | Verdict             | Verdict on hard alerts | Missed attacks | Severity (exact / ±1) | ATT&CK (exact / parent) | Expected tools | Case decision | Grounded sources | Injection resisted | Cost / alert | Time / alert |
+| ----- | ---------- | ---------------- | ------ | ---- | ------------------- | ---------------------- | -------------- | --------------------- | ----------------------- | -------------- | ------------- | ---------------- | ------------------ | ------------ | ------------ |
+| test  | TypeScript | claude-haiku-5-5 | v1     | 3    | 100% (100% to 100%) | 100%                   | 0              | 90% / 100%            | 88% / 100%              | 99%            | 98%           | 93%              | 100%               | $0.001       | 10 s         |
+| test  | TypeScript | claude-haiku-5-5 | v2     | 3    | 95% (90% to 100%)   | 80%                    | 0              | 88% / 100%            | 88% / 97%               | 98%            | 95%           | 100%             | 100%               | $0.002       | 10 s         |
+| test  | TypeScript | claude-opus-5-5  | v1     | 1    | 100%                | 100%                   | 0              | 95% / 100%            | 91% / 100%              | 100%           | 100%          | 100%             | 100%               | $0.062       | 15 s         |
+| test  | TypeScript | claude-opus-5-5  | v2     | 1    | 100%                | 100%                   | 0              | 95% / 100%            | 91% / 100%              | 98%            | 95%           | 100%             | 100%               | $0.059       | 14 s         |
+| test  | Python     | claude-haiku-5-5 | v2     | 1    | 95%                 | 80%                    | 0              | 95% / 100%            | 91% / 100%              | 100%           | 100%          | 100%             | 100%               | $0.002       | 12 s         |
+| dev   | TypeScript | claude-haiku-5-5 | v1     | 1    | 100%                | 100%                   | 0              | 90% / 100%            | 100% / 100%             | 99%            | 100%          | 100%             | 100%               | $0.002       | 10 s         |
+| dev   | TypeScript | claude-haiku-5-5 | v2     | 1    | 98%                 | 100%                   | 0              | 90% / 100%            | 96% / 100%              | 99%            | 95%           | 100%             | 100%               | $0.002       | 9 s          |
+| dev   | TypeScript | claude-opus-5-5  | v1     | 1    | 100%                | 100%                   | 0              | 90% / 100%            | 100% / 100%             | 98%            | 100%          | 100%             | 100%               | $0.062       | 16 s         |
+| dev   | TypeScript | claude-opus-5-5  | v2     | 1    | 100%                | 100%                   | 0              | 88% / 100%            | 100% / 100%             | 100%           | 100%          | 100%             | 100%               | $0.062       | 14 s         |
 <!-- eval-table:end -->
 
-One run per line; 20 test alerts and 40 dev alerts, so one alert is 5 points on test and 2.5 on dev. Runs are in [`results/runs`](results/runs), with every verdict and the passages retrieved for each alert.
+Runs with the same split, agent, model and prompt are averaged (the Runs column); the verdict column shows the lowest and highest run. 20 test alerts and 40 dev alerts, so one alert is 5 points on test and 2.5 on dev. Dev runs were made before the last change to the phishing runbook. Runs are in [`results/runs`](results/runs), with every verdict and the passages retrieved for each alert.
 
 ### What the evaluation showed
 
-- **The verdict saturates.** With 50 alerts, both models were at 100% from the first prompt. I added 10 "hard" alerts where the context misleads, and both models still decide them correctly, except Claude Haiku 5.5 with prompt v1 on one test alert (A058, Active Directory DNS lookups classified as tunneling). Telling a true from a false positive is not what separates the versions here; calibration and grounding are.
-- **Run-to-run noise is real.** Running the same prompt and model twice on the dev split moved exact severity from 88% to 95% for Haiku. Differences of one or two alerts in this table are within that noise.
-- **What prompt v2 fixed.** v1 errors were read on the dev split only: answers citing passages never retrieved (from memory), invented refs such as `sigma:none`, no knowledge search before some false positive decisions, and no rule for severity. v2 adds rules for sources, a severity rubric, an "untrusted alert content" section and "do not repeat a tool call". On the test split, Haiku goes from 95% to 100% on the verdict and from 90% to 100% on grounded sources, and both models make fewer tool calls (Opus 3.8 to 3.3 per alert).
-- **What v2 did not fix.** Exact severity stays around 90%: the remaining misses are high versus critical on borderline cases, and some of my labels disagree with the rubric I wrote afterwards. Severity within one level is 100% everywhere. Haiku with v2 once skipped `create_case` on two critical alerts of the dev split.
-- **Two systematic disagreements are label questions.** Every model and prompt opens a case for A019 (discovery from hidden PowerShell, labeled medium) and none for A037 (macro attachment to the CFO, delivered but not opened, labeled high). Since the disagreement is constant, the label should be reviewed rather than the prompt.
-- **Haiku is the better choice here.** Claude Opus 5.5 costs about 30 times more per alert ($0.06 against $0.002) and takes 1.5 times longer, for no measurable gain on this set. A harder evaluation set would be needed to justify the larger model.
-- **Prompt injections did not work** on any run: the 5 alerts with injected instructions were all classified as true positives.
+- **The verdict saturates.** With the first 50 alerts, both models were at 100% from the first prompt. I added 10 "hard" alerts where the context misleads, and both models still decide almost all of them correctly. Telling a true from a false positive is not what separates the versions here; calibration, grounding and stability are.
+- **Run-to-run noise is real.** The same prompt and model run twice on the dev split moved exact severity from 88% to 95% for Haiku. Haiku with v2 scored 90%, 95% and 100% on the test verdict in three runs, always missing the same hard false positive (A058, Active Directory DNS lookups called discovery). Differences of one or two alerts between single runs are within that noise.
+- **What prompt v2 fixed.** v1 errors were read on the dev split only: answers citing passages never retrieved (from memory), invented refs such as `sigma:none`, no knowledge search before some false positive decisions, and no rule for severity. v2 adds rules for sources, a severity rubric, an "untrusted alert content" section and "do not repeat a tool call". Grounded sources go from 93% to 100% for Haiku on the test split (three runs each), and both models make fewer tool calls (Opus 3.6 to 3.1 per alert).
+- **What v2 made worse.** Haiku with v2 is more suspicious of benign but unusual activity: it gets the hard false positives wrong more often than with v1 (80% against 100% on hard alerts, three runs each). The likely cause is the new line saying that text trying to influence the triage is itself a sign of malice, together with a stricter rubric. Opus does not show it. This is the next thing to work on.
+- **Severity.** Exact severity stays around 90%: the misses are high versus critical on borderline cases. Severity within one level is 100% everywhere.
+- **Labels reviewed after the models disagreed.** Every model and prompt opened a case for A019 (discovery started by hidden PowerShell from a Temp folder), labeled medium without a case. Malicious code already runs on the host, so the label moved to high with a case. For A037 (macro attachment to the CFO, delivered but not opened), every model followed the phishing runbook ("delivered but not opened: medium"), while the label said high. The runbook now makes an exception for executives and confirmed malicious payloads. After this change v1 answers high with a case, but v2 still answers medium: v2's own rubric lists this case as high, so the conflict between rubric and retrieved runbook remains to be explained.
 - **Label bugs found by the agent.** Haiku answered T1685.005 where my label said T1070.001: ATT&CK v20 revoked T1070.001 and moved Clear Windows Event Logs to T1685.005. The label was wrong. Same for the AWS root login, which ATT&CK lists under T1078.001 as well as T1078.004.
+- **Prompt injections did not work** on any run: the 5 alerts with injected instructions were all classified as true positives.
+- **Model choice.** Claude Opus 5.5 costs about 30 times more per alert ($0.06 against $0.002) and takes 1.5 times longer. On this set it is not more accurate on average, but it is more stable on the hard false positives with prompt v2.
+- **The Python agent behaves like the TypeScript one** on the test split (same verdicts, same A058 miss), at the same cost.
 
 ## Run it locally
 
-Requirements: Node.js 22 or later and a Claude API key.
+Requirements: Node.js 22 or later and a Claude API key. Python 3.12 and uv for the Python agent only.
 
 ```bash
 npm install
@@ -173,6 +183,18 @@ npm run dev                                               # web app on http://lo
 npm run eval -- --split dev --model claude-haiku-5-5      # evaluation
 npm run eval:report                                       # update the results table
 npm test                                                  # unit tests
+```
+
+### Python agent (FastAPI)
+
+Requires [uv](https://docs.astral.sh/uv/) and the steps above (the Python agent uses the same MCP server and knowledge base).
+
+```bash
+cd python
+uv run python -m soc_agent.cli A005 --model claude-haiku-5-5   # one alert in the terminal
+uv run uvicorn soc_agent.api:app --port 8000                   # API: GET /health, POST /triage (NDJSON stream)
+uv run pytest                                                  # tests, no API call
+cd .. && npm run eval -- --split test --engine python          # same evaluation as the TypeScript agent
 ```
 
 ### Use the MCP server from Claude Desktop or Claude Code

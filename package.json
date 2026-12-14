@@ -19,7 +19,7 @@
     "mcp:config": "node scripts/mcp-config.mjs",
     "triage": "tsx --env-file-if-exists=.env packages/agent/src/cli.ts",
     "eval": "tsx --env-file-if-exists=.env packages/evals/src/run.ts",
-    "eval:report": "tsx --env-file-if-exists=.env packages/evals/src/report.ts",
+    "eval:report": "tsx --env-file-if-exists=.env packages/evals/src/report.ts && biome format --write README.md results/README.md",
     "dev": "npm run dev -w apps/web",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "biome check .",
