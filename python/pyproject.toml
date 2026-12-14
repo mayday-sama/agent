@@ -1,0 +1,24 @@
+[project]
+name = "soc-agent"
+version = "0.1.0"
+description = "Python version of the SOC triage agent, served with FastAPI. Uses the same MCP server as the TypeScript agent."
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic[mcp]>=2.20.0",
+    "fastapi>=0.168.0",
+    "pydantic>=2.14.4",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -7,3 +7,9 @@ node_modules/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
