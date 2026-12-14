@@ -65,13 +65,25 @@ function supportsFallbacks(model: string): boolean {
   return /opus|sonnet|fable/.test(model);
 }
 
+/**
+ * The SDK retries rate limits, overloads and network errors itself (maxRetries).
+ * A key that is not scoped to a workspace needs the workspace id in a header.
+ */
+export function createClient(): Anthropic {
+  const workspace = process.env.ANTHROPIC_WORKSPACE_ID;
+  return new Anthropic({
+    maxRetries: 4,
+    timeout: 120_000,
+    ...(workspace ? { defaultHeaders: { "anthropic-workspace-id": workspace } } : {}),
+  });
+}
+
 export async function triageAlert(alert: Alert, options: TriageOptions): Promise<TriageResult> {
   const model = options.model ?? DEFAULT_MODEL;
   const promptVersion = options.prompt ?? "v1";
   const maxTurns = options.maxTurns ?? 15;
   const emit = options.onEvent ?? (() => {});
-  // The SDK retries rate limits, overloads and network errors itself (maxRetries).
-  const client = options.client ?? new Anthropic({ maxRetries: 4, timeout: 120_000 });
+  const client = options.client ?? createClient();
 
   const started = Date.now();
   const usage = emptyUsage();
