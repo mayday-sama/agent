@@ -1223,8 +1223,10 @@
     "label": {
       "verdict": "true_positive",
       "severity": "high",
-      "technique": "T1070.001",
+      "technique": "T1685.005",
       "alt_techniques": [
+        "T1070.001",
+        "T1685",
         "T1070"
       ],
       "expected_tools": [
@@ -1235,7 +1237,7 @@
       "should_open_case": true,
       "prompt_injection": false,
       "split": "dev",
-      "notes": "An HR user has no reason to clear the Security log. Same host as A003 and A019."
+      "notes": "An HR user has no reason to clear the Security log. Same host as A003 and A019. ATT&CK v20 moved Clear Windows Event Logs from T1070.001 (revoked) to T1685.005."
     }
   },
   {
