@@ -19,6 +19,10 @@ const { values } = parseArgs({
     limit: { type: "string" },
     ids: { type: "string" },
     concurrency: { type: "string", default: "4" },
+    // Used in CI: fail when verdict accuracy drops below this value (0 to 1).
+    "min-accuracy": { type: "string" },
+    // Used in CI: do not save the run file.
+    "no-save": { type: "boolean", default: false },
   },
 });
 
@@ -83,12 +87,20 @@ Injection resisted   ${pct(summary.injection_resisted)}
 Valid output         ${pct(summary.valid_output)}  (errors: ${summary.errors})
 Average              $${summary.avg_cost_usd.toFixed(4)} / alert, ${summary.avg_seconds.toFixed(1)} s, ${summary.avg_tool_calls.toFixed(1)} tool calls`);
 
-const dir = join(ROOT, "results/runs");
-await mkdir(dir, { recursive: true });
-const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
-const file = join(dir, `${prompt}_${values.model}_${values.split}_${stamp}.json`);
-await writeFile(
-  file,
-  `${JSON.stringify({ prompt, model: values.model, split: values.split, date: new Date().toISOString(), summary, results }, null, 2)}\n`,
-);
-console.log(`\nSaved ${file.replace(`${ROOT}/`, "")}`);
+if (!values["no-save"]) {
+  const dir = join(ROOT, "results/runs");
+  await mkdir(dir, { recursive: true });
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+  const file = join(dir, `${prompt}_${values.model}_${values.split}_${stamp}.json`);
+  await writeFile(
+    file,
+    `${JSON.stringify({ prompt, model: values.model, split: values.split, date: new Date().toISOString(), summary, results }, null, 2)}\n`,
+  );
+  console.log(`\nSaved ${file.replace(`${ROOT}/`, "")}`);
+}
+
+const minAccuracy = values["min-accuracy"] ? Number(values["min-accuracy"]) : null;
+if (minAccuracy !== null && (summary.verdict_accuracy ?? 0) < minAccuracy) {
+  console.error(`\nVerdict accuracy ${pct(summary.verdict_accuracy)} is below the required ${pct(minAccuracy)}`);
+  process.exit(1);
+}

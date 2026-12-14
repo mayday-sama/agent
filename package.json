@@ -16,6 +16,7 @@
     "ingest": "tsx --env-file-if-exists=.env packages/core/src/ingest.ts",
     "search": "tsx --env-file-if-exists=.env packages/core/src/search-cli.ts",
     "mcp": "tsx --env-file-if-exists=.env packages/mcp-server/src/index.ts",
+    "mcp:config": "node scripts/mcp-config.mjs",
     "triage": "tsx --env-file-if-exists=.env packages/agent/src/cli.ts",
     "eval": "tsx --env-file-if-exists=.env packages/evals/src/run.ts",
     "eval:report": "tsx --env-file-if-exists=.env packages/evals/src/report.ts",
