@@ -1,8 +1,8 @@
 import { join } from "node:path";
-import { ROOT } from "@soc/core";
 import type Anthropic from "@anthropic-ai/sdk";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { ROOT } from "@soc/core";
 
 /**
  * Starts our MCP server as a child process and connects to it over stdio,

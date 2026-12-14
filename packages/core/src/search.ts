@@ -66,9 +66,8 @@ export async function searchKnowledge(db: PGlite, query: string, options: Search
 
 /** Direct lookup of an ATT&CK technique by id, e.g. T1059.001. */
 export async function getTechnique(db: PGlite, id: string): Promise<SearchHit[]> {
-  const { rows } = await db.query<SearchHit>(
-    "SELECT id, ref, source, title, content, 1 AS score FROM chunks WHERE ref = $1 ORDER BY id",
-    [`attack:${id.toUpperCase()}`],
-  );
+  const { rows } = await db.query<SearchHit>("SELECT id, ref, source, title, content, 1 AS score FROM chunks WHERE ref = $1 ORDER BY id", [
+    `attack:${id.toUpperCase()}`,
+  ]);
   return rows;
 }

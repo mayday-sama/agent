@@ -125,9 +125,7 @@ async function sigmaChunks(): Promise<Chunk[]> {
   for (const file of await listYaml(join(RAW, "sigma/rules"))) {
     const rule = parseYaml(await readFile(file, "utf8")) as SigmaRule;
     if (!rule?.id || !rule.title) continue;
-    const techniques = (rule.tags ?? [])
-      .filter((t) => /^attack\.t\d{4}/i.test(t))
-      .map((t) => t.replace(/^attack\./i, "").toUpperCase());
+    const techniques = (rule.tags ?? []).filter((t) => /^attack\.t\d{4}/i.test(t)).map((t) => t.replace(/^attack\./i, "").toUpperCase());
     const detection = stringifyYaml(rule.detection ?? {}).slice(0, 600);
     const content = [
       `Sigma rule: ${rule.title}`,
@@ -184,10 +182,15 @@ async function main() {
   console.log("Embedding chunks locally (first run downloads the model)...");
   const vectors = await embedPassages(chunks.map((c) => `${c.title}\n${c.content}`));
   for (const [i, c] of chunks.entries()) {
-    await db.query(
-      "INSERT INTO chunks (id, source, ref, title, content, techniques, embedding) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-      [c.id, c.source, c.ref, c.title, c.content, c.techniques, toSql(vectors[i] ?? [])],
-    );
+    await db.query("INSERT INTO chunks (id, source, ref, title, content, techniques, embedding) VALUES ($1, $2, $3, $4, $5, $6, $7)", [
+      c.id,
+      c.source,
+      c.ref,
+      c.title,
+      c.content,
+      c.techniques,
+      toSql(vectors[i] ?? []),
+    ]);
   }
 
   const pastAlerts = JSON.parse(await readFile(join(DATA_DIR, "env/past-alerts.json"), "utf8")) as PastAlert[];

@@ -8,9 +8,9 @@
  *
  * stdout carries the protocol messages: logs must go to stderr.
  */
-import { createCase, hostHistory, lookupIp, openKnowledgeDb, Severity, searchTool, similarAlerts } from "@soc/core";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { createCase, hostHistory, lookupIp, openKnowledgeDb, Severity, searchTool, similarAlerts } from "@soc/core";
 import { z } from "zod";
 
 const db = openKnowledgeDb();
@@ -46,7 +46,8 @@ server.registerTool(
   "lookup_ip",
   {
     title: "IP reputation",
-    description: "Threat intelligence on an IP address: verdict (malicious, suspicious, benign, internal, unknown), score, tags and a note.",
+    description:
+      "Threat intelligence on an IP address: verdict (malicious, suspicious, benign, internal, unknown), score, tags and a note.",
     inputSchema: { ip: z.string().describe("IPv4 address") },
     annotations: { readOnlyHint: true },
   },

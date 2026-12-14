@@ -13,8 +13,8 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { type Alert, type Verdict, VerdictSchema } from "@soc/core/schemas";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { type Alert, type Verdict, VerdictSchema } from "@soc/core/schemas";
 import { callTool, listToolsForClaude } from "./mcp";
 import { addUsage, costUsd, emptyUsage, type Usage } from "./pricing";
 import { PROMPTS, type PromptVersion } from "./prompts";

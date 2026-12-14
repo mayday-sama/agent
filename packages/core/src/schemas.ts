@@ -62,6 +62,8 @@ export const LabelSchema = z.object({
   severity: Severity,
   /** ATT&CK technique id, e.g. "T1059.001". Null for benign activity. */
   technique: z.string().nullable(),
+  /** Other techniques that are also a correct answer (e.g. T1105 for a BITS download). */
+  alt_techniques: z.array(z.string()).default([]),
   /** Tools a careful analyst would call for this alert. */
   expected_tools: z.array(z.string()),
   /** Whether a case should be opened. */
@@ -95,9 +97,7 @@ export const VerdictSchema = z.object({
   recommended_actions: z.array(z.string()),
   sources: z
     .array(z.string())
-    .describe(
-      "Ids of the knowledge passages and tool results used, e.g. attack:T1059.001, sigma:<id>, runbook:<slug>, tool:lookup_ip",
-    ),
+    .describe("Ids of the knowledge passages and tool results used, e.g. attack:T1059.001, sigma:<id>, runbook:<slug>, tool:lookup_ip"),
   case_id: z.string().nullable().describe("Id returned by create_case, or null"),
 });
 export type Verdict = z.infer<typeof VerdictSchema>;
