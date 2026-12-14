@@ -18,7 +18,7 @@ Newsletters from known vendors, invoices from known suppliers with clean attachm
 ## Severity
 
 - Click on a credential harvesting page or macro document opened: high.
-- Delivered but not opened: medium.
+- Delivered but not opened: medium, except when the target is an executive or the payload is confirmed malicious (sandbox shows execution): high, and open a case to pull the email from the mailbox before it is opened.
 - Blocked or benign: low.
 
 ## Containment

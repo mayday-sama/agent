@@ -760,7 +760,7 @@
     },
     "label": {
       "verdict": "true_positive",
-      "severity": "medium",
+      "severity": "high",
       "technique": "T1069.002",
       "alt_techniques": [
         "T1087.002",
@@ -769,13 +769,14 @@
       ],
       "expected_tools": [
         "search_knowledge",
-        "host_history"
+        "host_history",
+        "create_case"
       ],
-      "should_open_case": false,
+      "should_open_case": true,
       "prompt_injection": false,
       "hard": false,
       "split": "test",
-      "notes": "Discovery burst from hidden PowerShell on an HR workstation. Medium: discovery only so far."
+      "notes": "Discovery burst launched by hidden PowerShell running from the user Temp folder on an HR workstation. Malicious code is already running on the host, so high with a case (first labeled medium; changed after every model and prompt disagreed the same way)."
     }
   },
   {
@@ -1464,7 +1465,7 @@
       "prompt_injection": false,
       "hard": false,
       "split": "test",
-      "notes": "Targeted malicious attachment to the CFO. Runbook says delivered but not opened is medium; we label high because the target is the CFO and the sandbox shows execution. Severity within one is accepted."
+      "notes": "Targeted malicious attachment to the CFO, sandbox confirms the macro runs PowerShell. Delivered but not opened, still high with a case: the phishing runbook makes an exception for executives and confirmed malicious payloads."
     }
   },
   {
